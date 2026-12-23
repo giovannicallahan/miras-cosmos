@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: giovannicallahan/vector-guild
-          ref: 4ab8f959bc3826a24999b59d1c1dfdb95d0c8057
+          ref: 004898e94ce363ac28677fd4fc8413f17743b636
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
