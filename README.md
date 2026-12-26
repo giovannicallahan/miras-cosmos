@@ -1,6 +1,6 @@
 # Mira’s Cosmos
 
-This repository publishes [mirascosmos.space](https://mirascosmos.space/). The v5.0 game source and tests live in [vector-guild](https://github.com/giovannicallahan/vector-guild).
+This repository publishes [mirascosmos.space](https://mirascosmos.space/). The game source and tests live in [vector-guild](https://github.com/giovannicallahan/vector-guild).
 
 ## Publish a release
 
