@@ -17,16 +17,33 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: giovannicallahan/vector-guild
-          ref: 56eead20c53dcf10026c3836ebbdb26d3e35f720
+          ref: c9dcb2ad954384b2f1352e06f4ff9ccb997a5b5f
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
           package-manager-cache: false
       - run: node tools/build-sw.js --check
+      - name: Stage the player files, including the service worker
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const { EXCLUDE } = require('./tools/build-sw.js');
+          const source = path.resolve('game');
+          const dest = path.join(process.env.RUNNER_TEMP, 'public-game');
+          fs.cpSync(source, dest, {
+            recursive: true, force: false, errorOnExist: true,
+            filter(file) {
+              const name = path.relative(source, file);
+              return name === 'sw.js' || !EXCLUDE.has(name);
+            }
+          });
+          for (const file of ['index.html', 'sw.js']) fs.accessSync(path.join(dest, file));
+          NODE
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
-          path: game
+          path: ${{ runner.temp }}/public-game
   deploy:
     needs: build
     runs-on: ubuntu-latest
