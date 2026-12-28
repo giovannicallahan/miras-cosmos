@@ -17,29 +17,39 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: giovannicallahan/vector-guild
-          ref: c9dcb2ad954384b2f1352e06f4ff9ccb997a5b5f
+          ref: 97b476025e61e190595d02550819c06c81b7000f
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
           package-manager-cache: false
       - run: node tools/build-sw.js --check
-      - name: Stage the player files, including the service worker
+      - name: Stage the player and verify the offline copy fits GitHub Pages
         run: |
           node <<'NODE'
           const fs = require('node:fs');
           const path = require('node:path');
-          const { EXCLUDE } = require('./tools/build-sw.js');
+          const { EXCLUDE, listFiles } = require('./tools/build-sw.js');
           const source = path.resolve('game');
           const dest = path.join(process.env.RUNNER_TEMP, 'public-game');
+          const hostedVoice = /^voice\/[^/]+\/.+\.m4a$/;
+          let bytes = 0, streamed = 0;
           fs.cpSync(source, dest, {
             recursive: true, force: false, errorOnExist: true,
             filter(file) {
               const name = path.relative(source, file);
-              return name === 'sw.js' || !EXCLUDE.has(name);
+              if (name !== 'sw.js' && EXCLUDE.has(name)) return false;
+              // The original portfolio address still hosts the classic briefings.
+              if (hostedVoice.test(name)) { streamed++; return false; }
+              const info = fs.statSync(file);
+              if (info.isFile()) bytes += info.size;
+              return true;
             }
           });
-          for (const file of ['index.html', 'sw.js']) fs.accessSync(path.join(dest, file));
+          const offline = listFiles();
+          for (const file of ['index.html', 'sw.js', ...offline]) fs.accessSync(path.join(dest, file));
+          console.log({bytes, streamed, offline: offline.length});
+          if (bytes > 1000000000) throw Error('Site exceeds the Pages limit');
           NODE
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
